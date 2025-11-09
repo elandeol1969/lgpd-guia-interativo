@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudo LGPD para T.I.</title>
+    <link rel="shortcut icon" href="favicon1.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <!-- Chosen Palette: Calm Stone/Teal -->
+    <!-- Application Structure Plan: A estrutura do "Relatório-Fonte" (apostila linear) não é ideal para estudo e revisão. Mudei a arquitetura para um SPA (Single Page Application) com navegação lateral persistente. Isso permite ao usuário pular entre "módulos" de estudo (Conceitos, Bases Legais, Segurança, etc.) de forma não-linear, o que é muito mais eficaz para aprendizado. A principal interação é a navegação entre seções de conteúdo e, o mais importante, a transformação do simulado de texto estático em um "Simulado Interativo" com feedback imediato e pontuação, o que é crucial para a preparação para concursos. -->
+    <!-- Visualization & Content Choices: 1. Conceitos/Princípios (Info): Apresentados como cartões (HTML/Tailwind) para fácil digestão. 2. Agentes (Organizar): Layout em 3 colunas (HTML/Tailwind) para comparar Controlador/Operador/Encarregado. 3. Sanções (Informar/Comparar): Gráfico de Rosca (Chart.js) para categorizar os 9 tipos de sanção em grupos (Advertência, Multas, Publicização, Restrições Operacionais), dando uma visão rápida da gravidade. 4. Simulado (Interagir): Convertido em um quiz totalmente funcional (HTML/JS) que processa as respostas do usuário, exibe o gabarito e calcula a pontuação final. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            font-weight: 500;
+        }
+        .nav-link:hover {
+            background-color: #f5f5f4; 
+        }
+        .nav-link.active {
+            background-color: #ccfbf1; 
+            color: #134e4a; 
+            font-weight: 600;
+        }
+        .quiz-option {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            border: 1px solid #d6d3d1;
+            border-radius: 0.375rem;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-align: left;
+        }
+        .quiz-option:hover {
+            background-color: #f5f5f4;
+        }
+        .quiz-option.correct {
+            background-color: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+            font-weight: 600;
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans antialiased">
+
+    <header class="md:hidden bg-white shadow-md p-4 flex justify-between items-center sticky top-0 z-30">
+        <h1 class="text-xl font-bold text-teal-800">Guia LGPD para T.I.</h1>
+        <button id="hamburger-button" class="text-stone-800 p-2 rounded-md hover:bg-stone-100 z-50 text-2xl font-bold">
+            <span id="hamburger-icon">☰</span>
+            <span id="close-icon" class="hidden">×</span>
+        </button>
+    </header>
+
+    <div id="menu-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden"></div>
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <aside id="navigation-menu" class="w-3/4 max-w-xs md:w-64 bg-white shadow-md p-4 
+                       fixed top-0 left-0 h-full z-40 
+                       transform -translate-x-full md:translate-x-0 
+                       md:sticky md:top-0 md:h-screen md:overflow-y-auto md:flex-shrink-0
+                       transition-transform duration-300 ease-in-out">
+            
+            <h1 class="text-2xl font-bold text-teal-800 mb-6 hidden md:block">Guia LGPD para T.I.</h1>
+            
+            <nav class="pt-16 md:pt-0">
+                <ul id="navigation" class="space-y-2">
+                    <li><a class="nav-link active" data-target="home">Visão Geral</a></li>
+                    <li><a class="nav-link" data-target="conceitos">Conceitos Fundamentais</a></li>
+                    <li><a class="nav-link" data-target="principios">10 Princípios</a></li>
+                    <li><a class="nav-link" data-target="bases">Bases Legais</a></li>
+                    <li><a class="nav-link" data-target="direitos">Direitos dos Titulares</a></li>
+                    <li><a class="nav-link" data-target="agentes">Agentes e Governança</a></li>
+                    <li><a class="nav-link" data-target="seguranca">Segurança e T.I.</a></li>
+                    <li><a class="nav-link" data-target="sancoes">ANPD e Sanções</a></li>
+                    <li><a class="nav-link" data-target="simulado">Simulado Interativo</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+            
+            <section id="home" class="content-section space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Bem-vindo ao Guia de Estudo Interativo da LGPD</h2>
+                <p class="text-lg text-stone-700">
+                    Esta aplicação transforma a apostila preparatória da Lei Geral de Proteção de Dados (LGPD) em um guia de estudo interativo. A LGPD (Lei nº 13.709/2018) é um marco regulatório no Brasil, e seu domínio é essencial para profissionais de Tecnologia da Informação.
+                </p>
+                <p class="text-stone-700">
+                    O objetivo desta ferramenta não é apenas apresentar o conteúdo, mas permitir que você o explore de forma eficiente. Use o menu ao lado para navegar pelos módulos de estudo, desde os conceitos básicos até os detalhes de segurança da informação e as sanções aplicáveis. No final, teste seu conhecimento com o simulado interativo.
+                </p>
+                <div class="bg-blue-100 border-l-4 border-blue-500 text-blue-800 p-4 rounded-md shadow">
+                    <h3 class="font-bold">Foco do Analista de T.I.</h3>
+                    <p class="mt-2">
+                        Como futuro Analista de T.I., seu foco deve ir além dos conceitos jurídicos. Preste atenção especial aos módulos de **"Agentes e Governança"** (para entender seu papel), **"Segurança e T.I."** (para implementar as medidas técnicas) e **"ANPD e Sanções"** (para entender as consequências de falhas técnicas e de processo).
+                    </p>
+                </div>
+            </section>
+
+            <section id="conceitos" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Conceitos Fundamentais (Art. 5º)</h2>
+                <p class="text-lg text-stone-700">
+                    Compreender o vocabulário da LGPD é o primeiro passo. A lei define termos específicos que são cruciais para a T.I., especialmente a diferença entre anonimização e pseudonimização.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow space-y-2">
+                        <h3 class="font-bold text-teal-700">Dado Pessoal</h3>
+                        <p>Informação relacionada a pessoa natural identificada ou identificável (Nome, CPF, IP, Cookie ID, Biometria).</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow space-y-2">
+                        <h3 class="font-bold text-teal-700">Dado Pessoal Sensível</h3>
+                        <p>Dado sobre origem racial/étnica, religião, opinião política, filiação sindical, saúde, vida sexual, genético ou biométrico. Exige maior proteção.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow space-y-2">
+                        <h3 class="font-bold text-teal-700">Tratamento</h3>
+                        <p>Qualquer operação: coleta, produção, recepção, classificação, uso, acesso, processamento, armazenamento, eliminação, transferência, etc.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow space-y-2">
+                        <h3 class="font-bold text-teal-700">Titular</h3>
+                        <p>A pessoa natural (pessoa física) a quem os dados se referem.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow space-y-2">
+                        <h3 class="font-bold text-red-700">Anonimização</h3>
+                        <p>Uso de meios técnicos que fazem um dado perder a possibilidade de associação a um indivíduo. É **irreversível**. O dado anonimizado **não é** dado pessoal.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow space-y-2">
+                        <h3 class="font-bold text-yellow-700">Pseudonimização</h3>
+                        <p>Técnica que torna um dado não associável diretamente, exceto pelo uso de informação adicional mantida separadamente (ex: uma chave). É **reversível** e **ainda é** dado pessoal.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="principios" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Os 10 Princípios do Tratamento de Dados (Art. 6º)</h2>
+                <p class="text-lg text-stone-700">
+                    Todo tratamento de dados, de um simples log de servidor a um complexo modelo de IA, deve obedecer a estes 10 princípios. Para a T.I., os princípios de **Necessidade, Segurança e Prevenção** são diretrizes técnicas diretas.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">1. Finalidade</h3>
+                        <p>Propósitos legítimos, específicos e informados.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">2. Adequação</h3>
+                        <p>Compatibilidade do tratamento com a finalidade.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">3. Necessidade</h3>
+                        <p>Limitação ao mínimo necessário (Minimização de Dados).</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">4. Livre Acesso</h3>
+                        <p>Consulta facilitada e gratuita ao titular.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">5. Qualidade dos Dados</h3>
+                        <p>Exatidão, clareza, relevância e atualização.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">6. Transparência</h3>
+                        <p>Informações claras e acessíveis ao titular.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">7. Segurança</h3>
+                        <p>Medidas técnicas e administrativas de proteção.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">8. Prevenção</h3>
+                        <p>Adoção de medidas para prevenir danos.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">9. Não Discriminação</h3>
+                        <p>Não usar dados para fins discriminatórios.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">10. Responsabilização</h3>
+                        <p>Provar o cumprimento da lei (Accountability).</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bases" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Bases Legais para Tratamento (Art. 7º)</h2>
+                <p class="text-lg text-stone-700">
+                    O tratamento de dados só é permitido se houver uma "base legal" ou "hipótese de tratamento". O Consentimento é apenas UMA delas. Muitos sistemas de T.I. (logs, segurança, contratos) operam sob outras bases.
+                </p>
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">1. Consentimento</h3>
+                        <p>Manifestação livre, informada e inequívoca do titular. (Ex: Aceitar cookies não essenciais).</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">2. Cumprimento de Obrigação Legal</h3>
+                        <p>Quando uma lei exige o tratamento. (Ex: Guardar logs de conexão por 6 meses - Marco Civil da Internet).</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">3. Execução de Políticas Públicas</h3>
+                        <p>Pela Administração Pública.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">4. Estudos por Órgão de Pesquisa</h3>
+                        <p>Garantida a anonimização, sempre que possível.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">5. Execução de Contrato</h3>
+                        <p>Quando os dados são necessários para o contrato. (Ex: Dados de um funcionário para o contrato de trabalho).</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">6. Exercício Regular de Direitos</h3>
+                        <p>Em processo judicial, administrativo ou arbitral.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">7. Proteção da Vida</h3>
+                        <p>Risco à vida do titular ou terceiro.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">8. Tutela da Saúde</h3>
+                        <p>Exclusivamente por profissionais de saúde.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold text-teal-700">9. Interesse Legítimo do Controlador</h3>
+                        <p>Para finalidades legítimas, desde que não firam os direitos do titular. (Ex: Prevenção à fraude; certos tipos de marketing).</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="font-bold">10. Proteção do Crédito</h3>
+                        <p>Para análise de crédito.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="direitos" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Direitos dos Titulares (Art. 18)</h2>
+                <p class="text-lg text-stone-700">
+                    Os sistemas de T.I. devem ser capazes de atender a estas requisições. Isso exige que a arquitetura de dados permita localizar, corrigir e excluir dados de um titular específico (Data Discovery e Data Management).
+                </p>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <ol class="list-decimal list-inside space-y-3 text-stone-700">
+                        <li>**Confirmação** da existência do tratamento.</li>
+                        <li>**Acesso** aos dados.</li>
+                        <li>**Correção** de dados incompletos, inexatos ou desatualizados.</li>
+                        <li>**Anonimização, bloqueio ou eliminação** de dados desnecessários ou excessivos.</li>
+                        <li>**Portabilidade** dos dados (mediante regulamentação).</li>
+                        <li>**Eliminação** dos dados tratados com consentimento (quando solicitado).</li>
+                        <li>**Informação** sobre compartilhamento de dados (entidades públicas e privadas).</li>
+                        <li>**Informação** sobre a possibilidade de não consentir e as consequências.</li>
+                        <li>**Revogação** do consentimento.</li>
+                    </ol>
+                    <div class="mt-6 bg-stone-100 p-4 rounded-md">
+                        <h4 class="font-bold text-teal-700">Prazos de Resposta (Art. 19)</h4>
+                        <ul class="list-disc list-inside mt-2">
+                            <li>**Imediatamente:** Declaração simplificada (ex: confirmação de existência).</li>
+                            <li>**Até 15 dias:** Declaração completa (acesso, origem, compartilhamento).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="agentes" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Agentes e Governança</h2>
+                <p class="text-lg text-stone-700">
+                    Na estrutura da LGPD, o Analista de T.I. geralmente atua sob as diretrizes do Controlador (a empresa) e do Encarregado (DPO), e deve auditar os Operadores (fornecedores de T.I.).
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-teal-600">
+                        <h3 class="text-xl font-bold text-teal-800">Controlador</h3>
+                        <p class="text-sm font-medium text-stone-600">Decide sobre o tratamento</p>
+                        <p class="mt-3">A pessoa (jurídica ou física) que toma as decisões sobre o tratamento. Define o "porquê" e o "como".</p>
+                        <p class="mt-2 font-bold">Ex: A empresa (seu empregador).</p>
+                        <p class="mt-2 font-bold">Responsabilidade: Principal responsável por cumprir a lei.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-yellow-500">
+                        <h3 class="text-xl font-bold text-yellow-800">Operador</h3>
+                        <p class="text-sm font-medium text-stone-600">Realiza o tratamento</p>
+                        <p class="mt-3">A pessoa (jurídica ou física) que processa os dados *em nome* do controlador. Segue ordens.</p>
+                        <p class="mt-2 font-bold">Ex: Fornecedor de nuvem (AWS, Azure), SaaS de RH, Agência de Marketing.</p>
+                        <p class="mt-2 font-bold">Responsabilidade: Responde se descumprir a lei ou as ordens do controlador.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-blue-500">
+                        <h3 class="text-xl font-bold text-blue-800">Encarregado (DPO)</h3>
+                        <p class="text-sm font-medium text-stone-600">Comunica e orienta</p>
+                        <p class="mt-3">A pessoa (DPO - Data Protection Officer) que atua como canal de comunicação entre Controlador, Titulares e a ANPD.</p>
+                        <p class="mt-2 font-bold">Ex: O "fiscal" da LGPD dentro da empresa.</p>
+                        <p class="mt-2 font-bold">Atividades: Orientar, receber reclamações, comunicar-se com a ANPD.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="seguranca" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Segurança e T.I. (O Coração da T.I. na LGPD)</h2>
+                <p class="text-lg text-stone-700">
+                    Este é o domínio central do Analista de T.I. A lei exige medidas técnicas e administrativas para proteger os dados.
+                </p>
+                
+                <div class="bg-white p-6 rounded-lg shadow space-y-4">
+                    <h3 class="text-xl font-bold text-teal-700">Art. 46: Medidas de Segurança</h3>
+                    <p>A T.I. deve adotar medidas técnicas aptas a proteger os dados de acessos não autorizados e de incidentes (destruição, perda, alteração). Isso inclui:</p>
+                    <ul class="list-disc list-inside space-y-2 pl-4">
+                        <li>Controle de Acesso (Princípio do Menor Privilégio).</li>
+                        <li>Criptografia (em repouso e em trânsito).</li>
+                        <li>Logs de Auditoria (quem, quando, o quê).</li>
+                        <li>Autenticação Forte (MFA).</li>
+                        <li>Análise de Vulnerabilidades e Testes de Intrusão.</li>
+                        <li>Políticas de Backup e Disaster Recovery (DR).</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow space-y-4">
+                        <h3 class="text-xl font-bold text-teal-700">Privacy by Design & Default</h3>
+                        <p><strong class="text-stone-700">By Design (Desde a Concepção):</strong> A segurança e a privacidade devem ser planejadas *antes* do sistema ser construído, não adaptadas depois.</p>
+                        <p><strong class="text-stone-700">By Default (Por Padrão):</strong> O sistema deve vir com a configuração de privacidade *mais restritiva* por padrão (ex: opt-in, não opt-out).</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow space-y-4">
+                        <h3 class="text-xl font-bold text-teal-700">Art. 48: Incidente de Segurança</h3>
+                        <p>Em caso de incidente (vazamento, ransomware) que cause **risco ou dano relevante**, o Controlador deve comunicar à **ANPD e aos Titulares**.</p>
+                        <p class="font-medium">Isto exige um Plano de Resposta a Incidentes (PRI) para detectar, analisar, conter e reportar o incidente rapidamente.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow space-y-4">
+                    <h3 class="text-xl font-bold text-teal-700">RIPD (Relatório de Impacto à Proteção de Dados)</h3>
+                    <p>Documento de *Risk Assessment* focado em privacidade. A ANPD pode exigi-lo, especialmente para tratamentos de alto risco (ex: dados sensíveis em larga escala). A T.I. é fundamental para descrever o fluxo de dados e as medidas técnicas de mitigação de risco.</p>
+                </div>
+            </section>
+            
+            <section id="sancoes" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">ANPD e Sanções (Art. 52)</h2>
+                <p class="text-lg text-stone-700">
+                    A Autoridade Nacional de Proteção de Dados (ANPD), criada pela Lei 13.853/2019, é o órgão que fiscaliza e aplica as sanções. As sanções não são apenas multas; as restrições operacionais podem ser ainda piores para a T.I.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-xl font-bold text-teal-700 mb-4">Tipos de Sanções</h3>
+                        <ol class="list-decimal list-inside space-y-2">
+                            <li>Advertência</li>
+                            <li class="font-bold text-red-700">Multa simples (até 2% do faturamento, limite de R$ 50 milhões por infração)</li>
+                            <li>Multa diária</li>
+                            <li>Publicização da infração (dano à reputação)</li>
+                            <li class="font-bold text-red-700">Bloqueio dos dados pessoais</li>
+                            <li class="font-bold text-red-700">Eliminação dos dados pessoais</li>
+                            <li>Suspensão parcial do banco de dados</li>
+                            <li>Suspensão da atividade de tratamento</li>
+                            <li>Proibição parcial ou total da atividade</li>
+                        </ol>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-xl font-bold text-teal-700 mb-4 text-center">Categorias de Sanções</h3>
+                        <p class="text-center text-sm text-stone-600 mb-4">Visualização das 9 sanções agrupadas por tipo de impacto.</p>
+                        <div class="chart-container">
+                            <canvas id="sanctionsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="simulado" class="content-section hidden space-y-6">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Simulado Interativo (15 Questões)</h2>
+                <p class="text-lg text-stone-700">
+                    Teste seu conhecimento. Selecione a resposta para cada questão. O feedback é imediato. Ao final, você verá sua pontuação.
+                </p>
+                
+                <div id="quiz-container" class="space-y-8"></div>
+                
+                <div id="quiz-results" class="hidden bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-teal-800">Resultado do Simulado</h3>
+                    <p class="text-xl mt-4">Sua pontuação: <span id="quiz-score" class="font-bold">0</span> de 15</p>
+                    <p id="quiz-feedback" class="text-lg mt-2 font-medium"></p>
+                    <button id="quiz-restart" class="mt-6 bg-teal-600 text-white font-bold py-2 px-4 rounded-lg shadow hover:bg-teal-700 transition-colors">
+                        Tentar Novamente
+                    </button>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const quizData = [
+                {
+                    question: "1. Qual das seguintes listas contém APENAS dados considerados sensíveis pela lei?",
+                    options: [
+                        "Nome, CPF, dado biométrico, filiação a sindicato.",
+                        "Dado genético, convicção religiosa, e-mail, origem racial.",
+                        "Dado referente à saúde, opinião política, dado genético ou biométrico.",
+                        "Endereço IP, dado biométrico, filiação a sindicato, geolocalização."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "2. O princípio que exige que o tratamento de dados seja limitado ao mínimo necessário para a realização de suas finalidades é o princípio da:",
+                    options: ["Adequação.", "Finalidade.", "Transparência.", "Necessidade."],
+                    answer: 3
+                },
+                {
+                    question: "3. Uma empresa de software (Operadora) armazena em sua nuvem os dados de uma farmácia (Controladora). Se a empresa de software usar esses dados para uma finalidade própria, não autorizada, ela:",
+                    options: [
+                        "Não responde por nada, pois a responsabilidade é exclusiva do Controlador.",
+                        "Responde solidariamente pelos danos, equiparando-se ao Controlador.",
+                        "Responde apenas administrativamente perante a ANPD.",
+                        "Deve apenas apagar os dados, sem outras consequências."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "4. Um titular solicita um relatório completo sobre quais dados a empresa possui dele, a origem e com quem foram compartilhados. Qual o prazo para a empresa fornecer esta declaração completa?",
+                    options: [
+                        "Imediatamente.",
+                        "48 horas.",
+                        "15 dias, contados da data do requerimento.",
+                        "30 dias, prorrogáveis por mais 30."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "5. A LGPD não se aplica a dados que passaram por um processo de:",
+                    options: ["Pseudonimização.", "Anonimização.", "Criptografia.", "Minimização."],
+                    answer: 1
+                },
+                {
+                    question: "6. Assinale a alternativa que NÃO corresponde a uma base legal prevista no Art. 7º da LGPD.",
+                    options: [
+                        "Para a proteção da vida ou da incolumidade física do titular.",
+                        "Para a execução de contrato do qual seja parte o titular.",
+                        "Para atender ao interesse comercial legítimo do operador.",
+                        "Para o cumprimento de obrigação legal ou regulatória pelo controlador."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "7. A pessoa indicada pelo controlador para atuar como canal de comunicação entre este, os titulares e a ANPD é denominada:",
+                    options: ["Agente de Tratamento.", "Operador de Dados.", "Encarregado (DPO).", "Auditor de Segurança."],
+                    answer: 2
+                },
+                {
+                    question: "8. A prática de desenvolver sistemas já considerando a proteção de dados em todas as fases de sua concepção é conhecida como:",
+                    options: [
+                        "Privacy by Default (Privacidade por Padrão).",
+                        "Security Assessment.",
+                        "Privacy by Design (Privacidade desde a Concepção).",
+                        "Data Mapping."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "9. Em caso de um incidente de segurança (vazamento) que acarrete risco ou dano relevante, o Controlador deve comunicar o ocorrido:",
+                    options: [
+                        "Apenas aos titulares, mantendo sigilo da ANPD.",
+                        "Apenas à ANPD, mantendo sigilo dos titulares.",
+                        "À ANPD e aos titulares dos dados.",
+                        "Apenas à Polícia Federal."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "10. Um hospital (Controlador) trata dados de saúde de seus pacientes. O tratamento desses dados, por serem sensíveis, se enquadra na base legal de:",
+                    options: [
+                        "Proteção do crédito.",
+                        "Interesse legítimo do controlador.",
+                        "Tutela da saúde.",
+                        "Consentimento obrigatório, em qualquer hipótese."
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "11. O documento que contém a descrição dos processos de tratamento que podem gerar riscos, bem como as medidas de mitigação, é chamado de:",
+                    options: [
+                        "Plano de Resposta a Incidentes (PRI).",
+                        "Relatório de Impacto à Proteção de Dados Pessoais (RIPD).",
+                        "Registro de Operações (Data Mapping).",
+                        "Termo de Uso e Política de Privacidade."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "12. Qual das seguintes sanções administrativas NÃO pode ser aplicada pela ANPD?",
+                    options: [
+                        "Multa de até 2% do faturamento, limitada a R$ 50 milhões.",
+                        "Prisão dos diretores responsáveis pela área de T.I.",
+                        "Publicização da infração.",
+                        "Bloqueio ou eliminação dos dados pessoais."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "13. A Lei nº 13.853/2019 alterou a LGPD e foi fundamental para:",
+                    options: [
+                        "Definir o que é dado pessoal sensível.",
+                        "Criar a Autoridade Nacional de Proteção de Dados (ANPD).",
+                        "Estabelecer o prazo de 15 dias para resposta.",
+                        "Incluir a base legal do 'interesse legítimo'."
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "14. O princípio que garante que o titular tenha informações claras e precisas sobre como seus dados são tratados é o da:",
+                    options: ["Prevenção.", "Qualidade dos Dados.", "Transparência.", "Segurança."],
+                    answer: 2
+                },
+                {
+                    question: "15. O processo de T.I. pelo qual um dado perde a associação a um indivíduo, exceto pelo uso de uma informação adicional mantida separadamente, é chamado de:",
+                    options: ["Anonimização.", "Criptografia Simétrica.", "Pseudonimização.", "Eliminação (Scrubbing)."],
+                    answer: 2
+                }
+            ];
+
+            let currentScore = 0;
+            let questionsAnswered = 0;
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizResults = document.getElementById('quiz-results');
+            const quizScore = document.getElementById('quiz-score');
+            const quizFeedback = document.getElementById('quiz-feedback');
+            const quizRestart = document.getElementById('quiz-restart');
+            
+            const hamburgerButton = document.getElementById('hamburger-button');
+            const hamburgerIcon = document.getElementById('hamburger-icon');
+            const closeIcon = document.getElementById('close-icon');
+            const navigationMenu = document.getElementById('navigation-menu');
+            const menuOverlay = document.getElementById('menu-overlay');
+            
+            let sanctionsChartInstance = null;
+            
+            function toggleMenu() {
+                navigationMenu.classList.toggle('-translate-x-full');
+                menuOverlay.classList.toggle('hidden');
+                hamburgerIcon.classList.toggle('hidden');
+                closeIcon.classList.toggle('hidden');
+                document.body.classList.toggle('overflow-hidden');
+            }
+            
+            hamburgerButton.addEventListener('click', toggleMenu);
+            menuOverlay.addEventListener('click', toggleMenu);
+            
+            function handleNavigation(e) {
+                e.preventDefault();
+                const targetId = e.currentTarget.getAttribute('data-target');
+                
+                window.scrollTo(0, 0);
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                e.currentTarget.classList.add('active');
+                
+                contentSections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.classList.remove('hidden');
+                    } else {
+                        section.classList.add('hidden');
+                    }
+                });
+                
+                if (targetId === 'sancoes') {
+                    initSanctionsChart();
+                } else if (targetId === 'simulado') {
+                    renderQuiz();
+                }
+                
+                if (window.innerWidth < 768 && !navigationMenu.classList.contains('-translate-x-full')) {
+                    toggleMenu();
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', handleNavigation);
+            });
+
+            function initSanctionsChart() {
+                const ctx = document.getElementById('sanctionsChart');
+                if (!ctx) return;
+                
+                if (sanctionsChartInstance) {
+                    sanctionsChartInstance.destroy();
+                }
+                
+                const data = {
+                    labels: ['Advertência', 'Multas (Pecuniário)', 'Publicização', 'Restrições Operacionais'],
+                    datasets: [{
+                        label: 'Tipos de Sanção (9 no total)',
+                        data: [1, 2, 1, 5], 
+                        backgroundColor: [
+                            '#fde047', 
+                            '#ef4444', 
+                            '#f97316', 
+                            '#a855f7'  
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                };
+                
+                sanctionsChartInstance = new Chart(ctx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: data,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                });
+            }
+
+            function renderQuiz() {
+                quizContainer.innerHTML = '';
+                quizResults.classList.add('hidden');
+                currentScore = 0;
+                questionsAnswered = 0;
+
+                quizData.forEach((q, index) => {
+                    const questionBlock = document.createElement('div');
+                    questionBlock.className = 'bg-white p-5 rounded-lg shadow';
+                    
+                    const questionText = document.createElement('h4');
+                    questionText.className = 'text-lg font-medium text-stone-800';
+                    questionText.textContent = q.question;
+                    questionBlock.appendChild(questionText);
+                    
+                    const optionsContainer = document.createElement('div');
+                    optionsContainer.className = 'mt-4 space-y-2';
+                    optionsContainer.id = `q-options-${index}`;
+                    
+                    q.options.forEach((option, optionIndex) => {
+                        const button = document.createElement('button');
+                        button.className = 'quiz-option';
+                        button.textContent = option;
+                        button.onclick = () => checkAnswer(index, optionIndex, q.answer);
+                        optionsContainer.appendChild(button);
+                    });
+                    
+                    questionBlock.appendChild(optionsContainer);
+                    quizContainer.appendChild(questionBlock);
+                });
+            }
+            
+            function checkAnswer(qIndex, selectedIndex, correctIndex) {
+                const optionsContainer = document.getElementById(`q-options-${qIndex}`);
+                const buttons = optionsContainer.querySelectorAll('button');
+                
+                let alreadyAnswered = false;
+                buttons.forEach(button => {
+                    if (button.disabled) {
+                        alreadyAnswered = true;
+                    }
+                });
+                if (alreadyAnswered) return;
+                
+                questionsAnswered++;
+                
+                buttons.forEach((button, index) => {
+                    button.disabled = true;
+                    if (index === correctIndex) {
+                        button.classList.add('correct');
+                    } else if (index === selectedIndex) {
+                        button.classList.add('incorrect');
+                    }
+                });
+                
+                if (selectedIndex === correctIndex) {
+                    currentScore++;
+                }
+                
+                if (questionsAnswered === quizData.length) {
+                    showResults();
+                }
+            }
+            
+            function showResults() {
+                quizScore.textContent = `${currentScore}`;
+                let feedback = '';
+                const percentage = (currentScore / quizData.length) * 100;
+                
+                if (percentage === 100) {
+                    feedback = 'Excelente! Você gabaritou. Pronto para a prova!';
+                    quizFeedback.className = 'text-lg mt-2 font-medium text-green-700';
+                } else if (percentage >= 70) {
+                    feedback = 'Muito bom! Você tem um ótimo domínio do assunto.';
+                    quizFeedback.className = 'text-lg mt-2 font-medium text-blue-700';
+                } else if (percentage >= 50) {
+                    feedback = 'Bom, mas revise os pontos que errou.';
+                    quizFeedback.className = 'text-lg mt-2 font-medium text-yellow-700';
+                } else {
+                    feedback = 'Precisa revisar mais. Foque nos módulos que teve dificuldade.';
+                    quizFeedback.className = 'text-lg mt-2 font-medium text-red-700';
+                }
+                
+                quizFeedback.textContent = feedback;
+                quizResults.classList.remove('hidden');
+                quizResults.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            quizRestart.addEventListener('click', renderQuiz);
+            
+            renderQuiz();
+            
+        });
+    </script>
+</body>
+</html>
